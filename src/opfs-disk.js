@@ -72,7 +72,12 @@ export class OPFSDisk {
         if (!response.ok || !response.body) {
           throw new Error("Rootfs chunk " + (i + 1) + "/" + urls.length + " failed: HTTP " + response.status + " " + urls[i]);
         }
-        const reader = response.body.getReader();
+        let body = response.body;
+        if (urls[i].endsWith(".gz")) {
+          if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot decompress the Alpine image chunks.");
+          body = body.pipeThrough(new DecompressionStream("gzip"));
+        }
+        const reader = body.getReader();
         for (;;) {
           const part = await reader.read();
           if (part.done) break;

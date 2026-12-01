@@ -7,7 +7,7 @@ function requireOPFS() {
 }
 
 export class OPFSDisk {
-  constructor(handle) { this.handle = handle; this.size = 0; this.closed = false; Object.setPrototypeOf(this, File.prototype); }
+  constructor(handle) { this.handle = handle; this.size = 0; this.closed = false; this.slice = this.slice.bind(this); this.loadFile = this.loadFile.bind(this); this.loadChunks = this.loadChunks.bind(this); this.resize = this.resize.bind(this); this.save = this.save.bind(this); this.delete = this.delete.bind(this); Object.setPrototypeOf(this, File.prototype); }
   static async open() {
     requireOPFS();
     const root = await navigator.storage.getDirectory();

@@ -14,7 +14,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y jq gcc-multilib libc6-dev-i386 e2fsprogs docker.io
+          sudo apt-get install -y jq make clang pkg-config gcc-multilib libc6-dev-i386 e2fsprogs docker.io
 
       - name: Install Rust toolchain
         run: |
@@ -23,8 +23,9 @@ jobs:
 
       - name: Checkout AnuraOS and submodules
         run: |
-          git clone --recursive https://github.com/xk234/AnuraOS.git /tmp/anuraOS
+          git clone https://github.com/xk234/AnuraOS.git /tmp/anuraOS
           cd /tmp/anuraOS
+          git checkout 9c595797e107d0407a7379646745bc79f99b7afe
           git submodule update --init --recursive
 
       - name: Build Anura-compatible Alpine rootfs

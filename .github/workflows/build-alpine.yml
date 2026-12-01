@@ -1,0 +1,63 @@
+name: Build Anura Alpine image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-alpine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq gcc-multilib libc6-dev-i386 e2fsprogs docker.io
+
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install nightly --profile minimal
+          rustup target add i686-unknown-linux-gnu --toolchain nightly
+
+      - name: Checkout AnuraOS and submodules
+        run: |
+          git clone --recursive https://github.com/xk234/AnuraOS.git /tmp/anuraOS
+          cd /tmp/anuraOS
+          git submodule update --init --recursive
+
+      - name: Build Anura-compatible Alpine rootfs
+        run: |
+          cd /tmp/anuraOS/x86_image_wizard/alpine
+          sudo bash ./build-alpine-bin.sh
+
+      - name: Package static boot and rootfs assets
+        run: |
+          set -euo pipefail
+          cd /tmp/anuraOS
+          mkdir -p /tmp/x86-release/assets
+          cp build/x86images/alpine-boot/vmlinuz-virt /tmp/x86-release/assets/bzimage
+          cp build/x86images/alpine-boot/initramfs-virt /tmp/x86-release/assets/initrd.img
+
+          # Compress each 20 MiB ext4 segment independently so the browser can
+          # fetch, decompress, and write one bounded segment at a time.
+          for part in build/x86images/alpine-rootfs/*; do
+            name="$(basename "$part")"
+            gzip -1 -c "$part" > "/tmp/x86-release/assets/rootfs-$name.gz"
+          done
+
+          ROOTFS_JSON=$(find /tmp/x86-release/assets -maxdepth 1 -name 'rootfs-*.gz' -printf '%f\n' | sort | jq -R . | jq -s .)
+          jq -n --arg upstream "xk234/AnuraOS" --arg profile "AnuraOS Alpine i386 (twisp-enabled)" --arg kernel "https://github.com/xk234/x86/releases/download/alpine/bzimage" --arg initrd "https://github.com/xk234/x86/releases/download/alpine/initrd.img" --argjson rootfs "$ROOTFS_JSON" '{upstream:$upstream,profile:$profile,compression:"gzip-per-chunk",kernel:$kernel,initrd:$initrd,rootfs:[$rootfs[] | "https://github.com/xk234/x86/releases/download/alpine/" + .]}' > /tmp/x86-release/assets/alpine-manifest.json
+
+          cat /tmp/x86-release/assets/alpine-manifest.json
+
+      - name: Publish or update Alpine asset release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: alpine
+          name: Anura-compatible Alpine x86 image
+          prerelease: true
+          make_latest: false
+          files: /tmp/x86-release/assets/*
+          fail_on_unmatched_files: true

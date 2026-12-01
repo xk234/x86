@@ -30,7 +30,7 @@ jobs:
       - name: Build Anura-compatible Alpine rootfs
         run: |
           cd /tmp/anuraOS/x86_image_wizard/alpine
-          sudo bash ./build-alpine-bin.sh
+          bash ./build-alpine-bin.sh
 
       - name: Package static boot and rootfs assets
         run: |

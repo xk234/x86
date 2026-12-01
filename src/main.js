@@ -1,7 +1,7 @@
 import { OPFSDisk } from "./opfs-disk.js";
 
 const $ = (id) => document.getElementById(id);
-const ALPINE_MANIFEST = "https://github.com/xk234/x86/releases/download/alpine/alpine-manifest.json";
+const ALPINE_MANIFEST = "/assets/alpine-manifest.json";
 const log = (message) => { $("log").textContent += message + "\n"; };
 let disk = null;
 
@@ -26,7 +26,7 @@ async function installAlpine() {
   $("welcome").textContent = "Downloading the Anura-compatible Alpine image into OPFS…";
   try {
     const response = await fetch(ALPINE_MANIFEST, { cache: "no-store" });
-    if (!response.ok) throw new Error("Alpine image release is not published yet (HTTP " + response.status + "). Run the Build Anura Alpine image workflow in GitHub Actions first.");
+    if (!response.ok) throw new Error("Static Alpine assets are not present yet (HTTP " + response.status + "). Add public/assets/alpine-manifest.json and its referenced kernel, initramfs, and rootfs files to the repository.");
     const manifest = await response.json();
     if (!Array.isArray(manifest.rootfs) || !manifest.rootfs.length) throw new Error("The Alpine manifest has no rootfs chunks.");
 

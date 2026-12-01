@@ -6,10 +6,13 @@ Targets: https://x86-xk.vercel.app and https://x86-xk.pages.dev. Both deployment
 
 ## Current implementation
 
-- Standalone static terminal shell.
+- Standalone Vite static frontend.
 - OPFS virtual disk adapter with bounded reads and writes.
-- Streamed initial disk installation.
+- GitHub Actions workflow to build the Anura-compatible Alpine i386 image.
+- Streamed, per-chunk gzip Alpine installation into OPFS.
 - No IndexedDB fallback and no unbounded read cache.
+
+The Alpine image build is manual: run **Actions → Build Anura Alpine image** to publish the `alpine` release assets, then use **Install Alpine** on the site. v86 boot and PTY integration are not complete yet.
 
 ## Boot assets
 

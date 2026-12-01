@@ -7,7 +7,7 @@ function requireOPFS() {
 }
 
 export class OPFSDisk {
-  constructor(handle) { this.handle = handle; this.size = 0; this.closed = false; this.slice = this.slice.bind(this); this.loadFile = this.loadFile.bind(this); this.loadChunks = this.loadChunks.bind(this); this.resize = this.resize.bind(this); this.save = this.save.bind(this); this.delete = this.delete.bind(this); Object.setPrototypeOf(this, File.prototype); }
+  constructor(handle) { this.handle = handle; this.size = 0; this.closed = false; this.slice = this.slice.bind(this); this.loadFile = this.loadFile.bind(this); this.loadChunks = this.loadChunks.bind(this); this.loadfile = this.loadfile.bind(this); this.loadchunks = this.loadchunks.bind(this); this.resize = this.resize.bind(this); this.save = this.save.bind(this); this.delete = this.delete.bind(this); Object.setPrototypeOf(this, File.prototype); }
   static async open() {
     requireOPFS();
     const root = await navigator.storage.getDirectory();
@@ -47,7 +47,7 @@ export class OPFSDisk {
       await writer.truncate(total); await writer.close(); this.size = total;
     } catch (error) { await writer.abort().catch(() => {}); this.size = (await this.handle.getFile()).size; throw error; }
   }
-  async resize(size) {
+  // Exact method names used by AnuraOS's FakeFile interface.\n  async loadfile(file) { return this.loadFile(file); }\n  async loadchunks(urls, onProgress) { return this.loadChunks(urls, onProgress); }\n  async resize(size) {
     if (!Number.isSafeInteger(size) || size < 0) throw new Error("Invalid disk size");
     const writer = await this.handle.createWritable({ keepExistingData: true });
     try { await writer.truncate(size); await writer.close(); this.size = size; } catch (error) { await writer.abort().catch(() => {}); throw error; }

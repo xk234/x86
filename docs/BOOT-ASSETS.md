@@ -26,3 +26,10 @@ Run **Actions → Build Anura Alpine image → Run workflow** in the xk234/x86 r
 After the release is published, deploy this Vite site and press **Install Alpine**. The browser fetches the release manifest, streams each gzip segment through `DecompressionStream`, and writes the uncompressed ext4 image directly into OPFS. It does not assemble the whole image in RAM.
 
 The release build currently provides the Linux disk and boot images only. It does not yet start v86; the matching v86 runtime/BIOS integration and Twisp/Wisp PTY bridge are still required before a shell can boot.
+
+
+## Static hosting model (no GitHub Actions)
+
+Cloudflare Pages is the deployment/build platform. GitHub stores the source and static assets only. The frontend fetches `/assets/alpine-manifest.json`; the manifest references same-origin static kernel, initramfs, and compressed rootfs chunk files. Place those files under `public/assets/` before deployment; Vite copies them to `dist/assets/`.
+
+No GitHub Actions workflow is required for Pages builds or runtime. The Alpine image itself must be produced separately and added as static assets. Cloudflare Pages' Vite build only packages and publishes files; it does not run the privileged Docker-based upstream image builder.

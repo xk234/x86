@@ -1,0 +1,20 @@
+{
+  "upstream": "xk234/AnuraOS",
+  "v86Repository": "MercuryWorkshop/v86",
+  "v86Commit": "bfbc608abd25591bfc391303463dd6a83b72f109",
+  "rootfsProfile": "AnuraOS Alpine i386",
+  "boot": {
+    "kernel": "/fs/boot/bzimage",
+    "initrd": "/fs/boot/initrd.img",
+    "bios": "/bios/seabios.bin",
+    "vgaBios": "/bios/vgabios.bin",
+    "cmdline": "rw init=/sbin/init root=/dev/sda rootfstype=ext4 random.trust_cpu=on 8250.nr_uarts=10 spectre_v2=off pti=off mitigations=off ipv6.disable=1"
+  },
+  "emulator": {
+    "memoryMiB": 512,
+    "vgaMemoryMiB": 8,
+    "uart1": true,
+    "uart2": true,
+    "virtioConsole": true
+  }
+}
